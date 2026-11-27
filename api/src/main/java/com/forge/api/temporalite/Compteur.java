@@ -1,4 +1,4 @@
-package Temporalite;
+package com.forge.api.temporalite;
 
 public class Compteur{
     public int c;

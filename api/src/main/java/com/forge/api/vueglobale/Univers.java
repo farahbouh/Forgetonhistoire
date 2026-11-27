@@ -1,13 +1,13 @@
-package VueGlobale;
+package com.forge.api.vueglobale;
 
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 
-import Elements.Personnage;
-import Elements.Lieux;
-import Elements.Evenement;
-import Temporalite.Date;
-import Temporalite.Calendrier;
+import com.forge.api.elements.Personnage;
+import com.forge.api.elements.Lieux;
+import com.forge.api.elements.Evenement;
+import com.forge.api.temporalite.Date;
+import com.forge.api.temporalite.Calendrier;
 
 public class Univers {
     public int id;

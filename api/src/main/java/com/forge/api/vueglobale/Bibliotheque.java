@@ -1,4 +1,4 @@
-package VueGlobale;
+package com.forge.api.vueglobale;
 import java.util.ArrayList;
 
 public class Bibliotheque {
@@ -19,7 +19,7 @@ public class Bibliotheque {
     }
     public ArrayList<Livre> filtragepartype(String type)
     {
-        ArrayList<VueGlobale.Livre> livreret = new ArrayList<>();
+        ArrayList<Livre> livreret = new ArrayList<>();
         for (int i=0; i<livreliste.size(); i++) {
             if (type.equals(livreliste.get(i).type)) {
                 livreret.add(livreliste.get(i));

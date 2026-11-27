@@ -14,3 +14,9 @@ bibliotheque.json
 
 # Système
 .DS_Store
+
+out/
+*.class
+api/build/
+api/.gradle/
+data/

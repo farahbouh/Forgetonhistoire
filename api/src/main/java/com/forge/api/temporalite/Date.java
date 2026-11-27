@@ -1,4 +1,4 @@
-package Temporalite;
+package com.forge.api.temporalite;
 import java.util.ArrayList;
 
 public class Date implements Comparable<Date>
