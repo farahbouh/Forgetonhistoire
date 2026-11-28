@@ -12,6 +12,7 @@
 ![Gradle](https://img.shields.io/badge/Gradle-wrapper-02303A?logo=gradle&logoColor=white)
 ![API REST](https://img.shields.io/badge/API-REST-0D7377)
 ![Angular](https://img.shields.io/badge/Angular-interface%20connect%C3%A9e-DD0031?logo=angular&logoColor=white)
+![CI](https://img.shields.io/github/actions/workflow/status/farahbouh/Forgetonhistoire/ci.yml?label=CI)
 ![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow?logo=conventionalcommits)
 
 [Installation](#mise-en-place) · [API](#api-rest) · [Signaler un bug](../../issues)
