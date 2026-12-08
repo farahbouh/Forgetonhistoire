@@ -57,7 +57,7 @@ Le code de la version « Java pur » (avant migration) est conservé dans `old/`
 - **Organisation** : une bibliothèque contient des livres, chaque livre des univers, chaque univers des personnages, des lieux et des événements
 - **Personnages** : dates de naissance et de décès, et vérification de leur cohérence (le décès ne peut pas précéder la naissance)
 - **Lieux dans le temps** : un lieu peut changer de nom au fil des époques (par exemple Lugdunum, puis Lyon). Les périodes sont ordonnées et celles qui se chevauchent ou sont inversées sont refusées
-- **Liens** : relier personnages, lieux et événements entre eux, sans doublons
+- **Liens typés** : relier personnages, lieux et événements entre eux avec un type libre (famille, amitié, mentor, ennemi…), jusqu'à 5 types par cible
 - **Calendrier** : une grille de dates triée, bornée, qui refuse les doublons et les dates hors limites
 - **Filtrage** : retrouver les livres d'un type donné (Fantastique, Science-Fiction…)
 - **Sauvegarde** : toute modification est enregistrée dans un fichier JSON, partagé par l'API et la version console
@@ -78,6 +78,7 @@ Le serveur écoute sur `http://localhost:8080` et autorise les appels depuis une
 | `/api/lieux?universId=` | GET, POST, PUT | Lister, créer ou modifier les lieux d'un univers |
 | `/api/evenements?universId=` | GET, POST, PUT | Lister, créer ou modifier les événements d'un univers |
 | `/api/calendrier?universId=` | GET, POST | Lire ou alimenter le calendrier d'un univers |
+| `/api/liens?sourceType=&sourceId=` | GET, POST, DELETE | Lister, créer ou supprimer les liens typés d'une entité |
 
 Exemple :
 
@@ -182,7 +183,7 @@ Le serveur démarre sur http://localhost:8080 ; testez-le avec `http://localhost
 - **Port 8080 déjà utilisé** : `lsof -i :8080` pour identifier le processus, puis `kill -9 <PID>`.
 - **Tests en cache** : `./gradlew test --rerun-tasks` pour forcer la ré-exécution.
 - **Caractères accentués illisibles** : Gradle est en UTF-8 par défaut, aucun réglage à faire.
-- **Repartir de zéro** : supprimez `api/bibliotheque.json` ; les données de démonstration seront recréées.
+- **Repartir de zéro** : supprimez `api/bibliotheque.json` et les données de démonstration seront recréées.
 
 </details>
 
@@ -191,14 +192,10 @@ Le serveur démarre sur http://localhost:8080 ; testez-le avec `http://localhost
 ## Prochaines étapes
 
 **Interface Angular** (voir [Forgetonhistoire-Web](https://github.com/farahbouh/Forgetonhistoire-Web))
-- Suppression de personnages
-- Découpage en composants plus petits (livres, univers, personnages)
 - Écrans pour les lieux et les événements
 
 **API Spring Boot**
 - Exposer les routes pour les lieux et les événements dans l'interface
-- Ajouter la gestion des liens entre entités
-- Workflow CI (GitHub Actions) basé sur Gradle : `./gradlew build`
 
 ---
 
@@ -209,6 +206,7 @@ Le serveur démarre sur http://localhost:8080 ; testez-le avec `http://localhost
 - Exposer un modèle Java via une API REST, avec les codes d'erreur HTTP, le CORS et la sérialisation JSON
 - Migrer une application Java pur vers Spring Boot (Gradle, injection de dépendances, `@RestController`)
 - Écrire des tests JUnit et les organiser par préoccupation (27 tests indépendants plutôt qu'un `main()` monolithique)
+- Modéliser des relations typées entre entités, avec limite par cible et validation côté API
 
 ---
 
