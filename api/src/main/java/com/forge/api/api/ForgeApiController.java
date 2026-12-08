@@ -6,6 +6,8 @@ import com.forge.api.temporalite.Calendrier;
 import com.forge.api.temporalite.Date;
 import com.forge.api.vueglobale.*;
 import com.google.gson.Gson;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -244,4 +246,90 @@ public class ForgeApiController {
     static class CalendrierEntrant { Integer jour, mois, annee; }
     static class ReponseId { String statut; int id; ReponseId(String s, int i) { statut = s; id = i; } }
     static class Erreur { String erreur; Erreur(String e) { erreur = e; } }
+    
+    @GetMapping("/api/liens")
+    public String listerLiens(@RequestParam String sourceType, @RequestParam int sourceId) {
+        Object source = trouverEntite(sourceType, sourceId);
+        if (source == null) return gson.toJson(new Erreur("Entité source introuvable"));
+        Lien lien = getLien(source);
+        if (lien == null) return gson.toJson(new Erreur("Pas de lien"));
+        
+        List<LienDto> resultat = new ArrayList<>();
+        for (Personnage p : lien.perstab)
+            resultat.add(new LienDto("PERSONNAGE", p.id, p.prenom + " " + p.nom, lien.getTypes(p)));
+        for (Lieux l : lien.lieuxtab)
+            resultat.add(new LienDto("LIEUX", l.id, l.nom.isEmpty() ? "?" : l.nom.get(0), lien.getTypes(l)));
+        for (Evenement e : lien.evetab)
+            resultat.add(new LienDto("EVENEMENT", e.id, e.titre, lien.getTypes(e)));
+        return gson.toJson(resultat);
+    }
+
+    @PostMapping("/api/liens")
+    public String creerLien(@RequestBody String body) {
+        LienEntrant e = gson.fromJson(body, LienEntrant.class);
+        Object source = trouverEntite(e.sourceType, e.sourceId);
+        Object cible  = trouverEntite(e.cibleType,  e.cibleId);
+        if (source == null) return gson.toJson(new Erreur("Source introuvable"));
+        if (cible == null)  return gson.toJson(new Erreur("Cible introuvable"));
+        
+        Lien lien = getLien(source);
+        String resultat = lien.creelien(cible, e.type);
+        if ("deja_type".equals(resultat)) return gson.toJson(new Erreur("Ce type existe déjà pour cette cible"));
+        if ("max_types".equals(resultat)) return gson.toJson(new Erreur("Maximum 5 types atteint pour cette cible"));
+        service.sauvegarder();
+        return gson.toJson(new ReponseId("ok", 0));
+    }
+
+    @DeleteMapping("/api/liens")
+    public String supprimerLien(@RequestParam String sourceType, @RequestParam int sourceId,
+                                @RequestParam String cibleType, @RequestParam int cibleId) {
+        Object source = trouverEntite(sourceType, sourceId);
+        Object cible  = trouverEntite(cibleType,  cibleId);
+        if (source == null || cible == null) return gson.toJson(new Erreur("Entité introuvable"));
+        
+        Lien lien = getLien(source);
+        lien.supprimer(cible);
+        service.sauvegarder();
+        return gson.toJson(new ReponseId("ok", 0));
+    }
+
+    // Helpers privés
+    private Object trouverEntite(String type, int id) {
+        switch (type) {
+            case "PERSONNAGE": 
+                for (Livre l : service.getBiblio().livreliste)
+                    for (Univers u : l.universliste)
+                        for (Personnage p : u.listePersonnages) if (p.id == id) return p;
+                return null;
+            case "LIEUX":
+                for (Livre l : service.getBiblio().livreliste)
+                    for (Univers u : l.universliste)
+                        for (Lieux lx : u.listeLieux) if (lx.id == id) return lx;
+                return null;
+            case "EVENEMENT":
+                for (Livre l : service.getBiblio().livreliste)
+                    for (Univers u : l.universliste)
+                        for (Evenement ev : u.listeEvenements) if (ev.id == id) return ev;
+                return null;
+        }
+        return null;
+    }
+
+    private Lien getLien(Object entite) {
+        if (entite instanceof Personnage) return ((Personnage) entite).lien;
+        if (entite instanceof Lieux)      return ((Lieux) entite).lien;
+        if (entite instanceof Evenement)  return ((Evenement) entite).lien;
+        return null;
+    }
+
+
+    static class LienDto {
+        String cibleType; int cibleId; String cibleNom; List<String> types;
+        LienDto(String t, int i, String n, List<String> ty) { cibleType = t; cibleId = i; cibleNom = n; types = ty; }
+    }
+    static class LienEntrant {
+        String sourceType; int sourceId;
+        String cibleType;  int cibleId;
+        String type;
+    }
 }

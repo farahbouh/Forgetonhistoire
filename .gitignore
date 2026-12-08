@@ -20,3 +20,5 @@ out/
 api/build/
 api/.gradle/
 data/
+api/bibliotheque.json.bak
+api/bibliotheque.json
